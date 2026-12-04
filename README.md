@@ -82,6 +82,16 @@ import { Controller } from "@jogile/nyx";
 export default class Disclosure extends Controller {
   private open = false;
 
+  connect() {
+    window.addEventListener(
+      "keydown",
+      (e) => {
+        if (e.key === "Escape" && this.open) this.toggle();
+      },
+      { signal: this.signal },
+    );
+  }
+
   toggle() {
     this.open = !this.open;
     this.root.classList.toggle("is-open", this.open);
@@ -106,16 +116,18 @@ export default class Disclosure extends Controller {
 
 ## Exports
 
-| Subpath                    | Contents                                           |
-| -------------------------- | -------------------------------------------------- |
-| `@jogile/nyx`              | Full public API barrel                             |
-| `@jogile/nyx/core`         | `Controller`, `start`, `scan`, `controller`, `run` |
-| `@jogile/nyx/signals`      | `signal`, `computed`, `effect`, `batch`            |
-| `@jogile/nyx/registry`     | `store`, `stores`, `value`                         |
-| `@jogile/nyx/bind`         | `bind`, `unbind`, `sweep`                          |
-| `@jogile/nyx/each`         | `each`, `sweep`                                    |
-| `@jogile/nyx/contract`     | Readable inline event contract (`contract.js`)     |
-| `@jogile/nyx/contract.min` | Minified inline event contract (`contract.min.js`) |
+| Subpath                           | Contents                                           |
+| --------------------------------- | -------------------------------------------------- |
+| `@jogile/nyx`                     | Full public API barrel                             |
+| `@jogile/nyx/core`                | `Controller`, `start`, `scan`, `controller`, `run` |
+| `@jogile/nyx/signals`             | `signal`, `computed`, `effect`, `batch`            |
+| `@jogile/nyx/registry`            | `store`, `stores`, `value`                         |
+| `@jogile/nyx/bind`                | `bind`, `unbind`, `sweep`                          |
+| `@jogile/nyx/each`                | `each`, `sweep`                                    |
+| `@jogile/nyx/contract`            | Readable inline event contract (`contract.js`)     |
+| `@jogile/nyx/contract.min`        | Minified inline event contract (`contract.min.js`) |
+| `@jogile/nyx/contract.sha256`     | CSP hash (`sha256-…`) for `contract.js`            |
+| `@jogile/nyx/contract.min.sha256` | CSP hash (`sha256-…`) for `contract.min.js`        |
 
 ## License
 

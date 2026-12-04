@@ -13,7 +13,7 @@ function pairs(spec: string | undefined): Array<[string, string]> {
   const trimmed = spec?.trim();
   if (!trimmed) return found;
   for (const one of trimmed.split(/\s+/)) {
-    const cut = one.indexOf(":");
+    const cut = one.lastIndexOf(":");
     if (cut > 0) found.push([one.slice(0, cut), one.slice(cut + 1)]);
   }
   return found;

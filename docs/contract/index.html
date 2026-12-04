@@ -268,6 +268,22 @@
             from submitting. Running <code>preventDefault()</code> synchronously in the contract
             guarantees zero race conditions on slow networks.
           </p>
+
+          <h2 id="content-security-policy-csp">Content Security Policy (CSP)</h2>
+          <p>
+            Each release ships the exact SHA-256 hash alongside the contract as
+            <code>@jogile/nyx/contract.min.sha256</code> (and
+            <code>@jogile/nyx/contract.sha256</code>). Read the single-line hash into your
+            <code>script-src</code> header and inline the matching script file byte for byte (do not
+            add a leading or trailing newline inside the <code>&lt;script&gt;</code> tag):
+          </p>
+          <div class="code-wrap">
+            <div class="code-head">
+              <span>csp</span>
+              <button class="copy-btn" jsaction="docs.copy">Copy</button>
+            </div>
+            <pre><code>Content-Security-Policy: script-src 'self' '&lt;contents of contract.min.sha256&gt;';</code></pre>
+          </div>
           <nav class="pager" aria-label="Page navigation">
             <a href="../playground/"><small>&larr; Previous</small><span>Live playground</span></a
             ><a class="is-next" href="../actions/"
@@ -299,6 +315,7 @@
           <a href="#why-prevent-lives-in-the-contract" class="is-sub"
             >Why .prevent lives in the contract</a
           >
+          <a href="#content-security-policy-csp">Content Security Policy (CSP)</a>
         </div>
       </aside>
     </div>

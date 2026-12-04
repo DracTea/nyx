@@ -241,8 +241,10 @@ scan(grid);</code></pre>
           </div>
           <p>
             Every scan sweeps disconnected bindings, lists, visibility observers, and controllers
-            (running registered <code>cleanup()</code> callbacks and <code>disconnect()</code>),
-            then idempotently binds new elements under <code>root</code>.
+            (aborting
+            <code>this.signal</code>, then running registered <code>cleanup()</code> callbacks and
+            <code>disconnect()</code>), then idempotently binds new elements at and under
+            <code>root</code>.
           </p>
           <nav class="pager" aria-label="Page navigation">
             <a href="../controllers/"><small>&larr; Previous</small><span>Controllers</span></a

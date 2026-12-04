@@ -1,6 +1,6 @@
 {
   "name": "@jogile/nyx",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A tiny Wiz-inspired runtime for server-rendered pages: an inline event contract, lazily loaded controllers, stores, signals, and declarative bindings.",
   "keywords": [
     "controllers",
@@ -49,18 +49,20 @@
       "import": "./dist/each.js"
     },
     "./contract": "./dist/contract.js",
-    "./contract.min": "./dist/contract.min.js"
+    "./contract.min": "./dist/contract.min.js",
+    "./contract.sha256": "./dist/contract.sha256",
+    "./contract.min.sha256": "./dist/contract.min.sha256"
   },
   "publishConfig": {
     "access": "public"
   },
   "scripts": {
-    "build": "vp pack",
+    "build": "vp pack && node scripts/hash-contract.mjs",
     "docs:build": "node scripts/build-docs.mjs",
     "test": "vp test run",
     "test:watch": "vp test",
     "check": "vp check",
-    "prepublishOnly": "vp check && vp test run && vp pack"
+    "prepublishOnly": "vp check && vp test run && pnpm build"
   },
   "devDependencies": {
     "happy-dom": "^20.0.11",

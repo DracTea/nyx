@@ -59,7 +59,10 @@ function follow(template: HTMLTemplateElement): () => void {
 
 /** Starts every list under `root` that isn't started. */
 export function each(root: ParentNode): void {
-  for (const template of root.querySelectorAll<HTMLTemplateElement>("template[data-each]")) {
+  const selector = "template[data-each]";
+  const found: HTMLTemplateElement[] = [...root.querySelectorAll<HTMLTemplateElement>(selector)];
+  if (root instanceof HTMLTemplateElement && root.matches(selector)) found.unshift(root);
+  for (const template of found) {
     if (!lists.has(template)) lists.set(template, follow(template));
   }
 }

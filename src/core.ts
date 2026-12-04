@@ -21,8 +21,19 @@ declare global {
  */
 export class Controller {
   private cleanups: Array<() => void> = [];
+  private abort: AbortController | null = null;
+  private tornDown = false;
 
   constructor(public root: HTMLElement) {}
+
+  /** Aborted when this controller is torn down; pass to `addEventListener` or `fetch`. */
+  protected get signal(): AbortSignal {
+    if (!this.abort) {
+      this.abort = new AbortController();
+      if (this.tornDown) this.abort.abort();
+    }
+    return this.abort.signal;
+  }
 
   /** The first element owned by this controller marked `jsname="name"` (ignoring nested controllers). */
   ref<T extends HTMLElement = HTMLElement>(name: string): T | null {
@@ -52,6 +63,8 @@ export class Controller {
 
   /** @internal */
   _teardown(): void {
+    this.tornDown = true;
+    this.abort?.abort();
     for (const fn of this.cleanups.splice(0)) fn();
     this.disconnect();
   }
@@ -100,7 +113,14 @@ export function controller(root: Element): Promise<Controller | null> {
     found = Promise.resolve(null);
   } else {
     found = loader()
+      .catch((error: unknown) => {
+        // Allow retry on subsequent interaction after a transient load failure.
+        made.delete(root);
+        console.error(`nyx: ${name} could not be loaded`, error);
+        return null;
+      })
       .then((module) => {
+        if (!module) return null;
         const Made = module.default as (new (root: HTMLElement) => Controller) | undefined;
         if (typeof Made !== "function" || !(Made.prototype instanceof Controller)) {
           console.warn(`nyx: ${name} is not a controller`);
@@ -110,15 +130,14 @@ export function controller(root: Element): Promise<Controller | null> {
           made.delete(root);
           return null;
         }
-        const one = new Made(root as HTMLElement);
-        one.connect();
+        let one: Controller | null = null;
+        try {
+          one = new Made(root as HTMLElement);
+          one.connect();
+        } catch (error: unknown) {
+          console.error(`nyx: ${name} failed to connect`, error);
+        }
         return one;
-      })
-      .catch((error: unknown) => {
-        // Allow retry on subsequent interaction after a transient load failure.
-        made.delete(root);
-        console.error(`nyx: ${name} could not be loaded`, error);
-        return null;
       });
   }
   made.set(root, found);
@@ -191,7 +210,10 @@ export function scan(root: ParentNode = document): void {
   }
   bind(root);
   each(root);
-  for (const el of root.querySelectorAll("[jscontroller][data-load]")) {
+  const earlySelector = "[jscontroller][data-load]";
+  const earlyRoots: Element[] = [...root.querySelectorAll(earlySelector)];
+  if (root instanceof Element && root.matches(earlySelector)) earlyRoots.unshift(root);
+  for (const el of earlyRoots) {
     if (!made.has(el)) early(el);
   }
 }

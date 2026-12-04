@@ -252,6 +252,13 @@ stop();</code></pre>
             Individual <code>.set()</code> calls run dependent effects immediately. Wrap multiple
             writes in <code>batch()</code> to coalesce shared effects into a single pass.
           </p>
+          <h3 id="stopping-a-computed">Stopping a <code>computed()</code></h3>
+          <p>
+            Module-level store computeds live for the page. When you create a
+            <code>computed()</code> inside a controller's <code>connect()</code>, register its
+            <code>stop</code> method with <code>this.cleanup(c.stop)</code> so it unsubscribes on
+            disconnect.
+          </p>
           <nav class="pager" aria-label="Page navigation">
             <a href="../stores/"><small>&larr; Previous</small><span>Stores</span></a
             ><a class="is-next" href="../bindings/"
@@ -282,6 +289,7 @@ stop();</code></pre>
           <a href="#rules">Rules</a>
           <a href="#equality" class="is-sub">Equality</a>
           <a href="#batching" class="is-sub">Batching</a>
+          <a href="#stopping-a-computed" class="is-sub">Stopping a computed()</a>
         </div>
       </aside>
     </div>

@@ -12,15 +12,32 @@ export interface ReadonlySignal<T> {
   (): T;
 }
 
+export interface Computed<T> extends ReadonlySignal<T> {
+  stop(): void;
+}
+
 export interface Signal<T> extends ReadonlySignal<T> {
   set(next: T): void;
+}
+
+function report(error: unknown) {
+  if (typeof globalThis.reportError === "function") globalThis.reportError(error);
+  else console.error(error);
+}
+
+function runSafe(run: Run) {
+  try {
+    execute(run);
+  } catch (error) {
+    report(error);
+  }
 }
 
 function flush() {
   while (pending.size > 0) {
     const queue = Array.from(pending);
     pending.clear();
-    for (const run of queue) if (run.live) execute(run);
+    for (const run of queue) if (run.live) runSafe(run);
   }
 }
 
@@ -51,7 +68,7 @@ export function signal<T>(value: T): Signal<T> {
     for (const run of Array.from(readers)) {
       if (!run.live) continue;
       if (batchDepth > 0) pending.add(run);
-      else execute(run);
+      else runSafe(run);
     }
   };
   return read;
@@ -85,8 +102,10 @@ export function effect(fn: () => void): () => void {
 }
 
 /** A value made from signals, kept up to date: read it as a signal, never set it. */
-export function computed<T>(fn: () => T): ReadonlySignal<T> {
+export function computed<T>(fn: () => T): Computed<T> {
   const held = signal<T>(undefined as T);
-  effect(() => held.set(fn()));
-  return () => held();
+  const stop = effect(() => held.set(fn()));
+  const read = (() => held()) as Computed<T>;
+  read.stop = stop;
+  return read;
 }

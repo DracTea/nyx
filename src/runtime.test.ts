@@ -1,3 +1,6 @@
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { beforeEach, expect, test, vi } from "vite-plus/test";
 import contract from "./contract.js?raw";
 
@@ -541,4 +544,137 @@ test("keydown.space triggers actions and text node targets resolve to parent ele
   const textClick = new MouseEvent("click", { bubbles: true, cancelable: true });
   btn.firstChild!.dispatchEvent(textClick);
   expect(calls).toEqual(["toggle:btn", "toggle:btn"]);
+});
+
+test("scan(el) connects el itself when it is an early controller and each(template) starts template itself", async () => {
+  let connects = 0;
+  class Box extends core.Controller {
+    connect() {
+      connects++;
+    }
+  }
+  registry.store("list", { items: signals.signal([{ key: "a", label: "Alpha" }]) });
+  core.start({ box: () => Promise.resolve({ default: Box }) });
+
+  const section = document.createElement("section");
+  section.setAttribute("jscontroller", "box");
+  section.setAttribute("data-load", "eager");
+  document.body.append(section);
+
+  core.scan(section);
+  await vi.waitFor(() => expect(connects).toBe(1));
+  core.scan(section);
+  await Promise.resolve();
+  expect(connects).toBe(1);
+
+  const wrap = document.createElement("div");
+  wrap.innerHTML = `<template data-each="list.items"><span data-text="label"></span></template>`;
+  document.body.append(wrap);
+  const tpl = wrap.querySelector("template")!;
+  core.scan(tpl);
+  expect(wrap.querySelectorAll("span").length).toBe(1);
+  expect(wrap.querySelector("span")!.textContent).toBe("Alpha");
+});
+
+test("a controller whose connect() throws is constructed once, logged as connect failure, and not retried", async () => {
+  let constructed = 0;
+  let pings = 0;
+  class Broken extends core.Controller {
+    constructor(root: HTMLElement) {
+      super(root);
+      constructed++;
+    }
+    connect() {
+      throw new Error("bad connect");
+    }
+    ping() {
+      pings++;
+    }
+  }
+  const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+  try {
+    document.body.innerHTML = `<div id="b" jscontroller="broken" data-load="eager"><button id="btn" jsaction="ping"></button></div>`;
+    core.start({ broken: () => Promise.resolve({ default: Broken }) });
+
+    await vi.waitFor(() => expect(constructed).toBe(1));
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(String(spy.mock.calls[0][0])).toContain("failed to connect");
+    expect(String(spy.mock.calls[0][0])).not.toContain("could not be loaded");
+
+    click("#btn");
+    click("#btn");
+    core.scan();
+    core.scan();
+    await vi.waitFor(() => expect(pings).toBe(2));
+    expect(constructed).toBe(1);
+  } finally {
+    spy.mockRestore();
+  }
+});
+
+test("data-class and data-attr split pairs on the last colon", () => {
+  const open = signals.signal(false);
+  registry.store("ui", { open });
+  document.body.innerHTML = `<div id="nav" data-class="on:menu:ui.open" data-attr="aria-expanded:ui.open"></div>`;
+  core.start({});
+
+  const nav = document.querySelector("#nav")!;
+  expect(nav.classList.contains("on:menu")).toBe(false);
+  expect(nav.hasAttribute("aria-expanded")).toBe(false);
+
+  open.set(true);
+  expect(nav.classList.contains("on:menu")).toBe(true);
+  expect(nav.getAttribute("aria-expanded")).toBe("");
+});
+
+test("Controller.signal aborts listeners on teardown and is already aborted inside disconnect()", async () => {
+  let hits = 0;
+  let abortedInDisconnect = false;
+  let lazyAbortedInDisconnect = false;
+
+  class Watcher extends core.Controller {
+    connect() {
+      window.addEventListener("nyx-ping", () => hits++, { signal: this.signal });
+    }
+    disconnect() {
+      abortedInDisconnect = this.signal.aborted;
+    }
+  }
+  class LazySignal extends core.Controller {
+    disconnect() {
+      lazyAbortedInDisconnect = this.signal.aborted;
+    }
+  }
+
+  document.body.innerHTML = `
+    <div id="w" jscontroller="watcher" data-load="eager"></div>
+    <div id="l" jscontroller="lazy" data-load="eager"></div>`;
+  core.start({
+    watcher: () => Promise.resolve({ default: Watcher }),
+    lazy: () => Promise.resolve({ default: LazySignal }),
+  });
+
+  await vi.waitFor(() => {
+    window.dispatchEvent(new Event("nyx-ping"));
+    expect(hits).toBeGreaterThan(0);
+  });
+  const beforeTeardown = hits;
+
+  document.querySelector("#w")!.remove();
+  document.querySelector("#l")!.remove();
+  core.scan();
+  await vi.waitFor(() => expect(abortedInDisconnect).toBe(true));
+  expect(lazyAbortedInDisconnect).toBe(true);
+
+  window.dispatchEvent(new Event("nyx-ping"));
+  expect(hits).toBe(beforeTeardown);
+});
+
+test("dist/contract.sha256 matches the sha256 of src/contract.js when dist exists", () => {
+  const hashPath = resolve("dist/contract.sha256");
+  if (!existsSync(hashPath)) return;
+  const expected = `sha256-${createHash("sha256")
+    .update(readFileSync(resolve("src/contract.js")))
+    .digest("base64")}`;
+  expect(readFileSync(hashPath, "utf8").trim()).toBe(expected);
 });

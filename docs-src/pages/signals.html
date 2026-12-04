@@ -33,3 +33,9 @@ stop();</code></pre>
   Individual <code>.set()</code> calls run dependent effects immediately. Wrap multiple writes in
   <code>batch()</code> to coalesce shared effects into a single pass.
 </p>
+<h3>Stopping a <code>computed()</code></h3>
+<p>
+  Module-level store computeds live for the page. When you create a <code>computed()</code> inside a
+  controller's <code>connect()</code>, register its <code>stop</code> method with
+  <code>this.cleanup(c.stop)</code> so it unsubscribes on disconnect.
+</p>

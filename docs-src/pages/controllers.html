@@ -26,10 +26,17 @@
       <td>All descendants with <code>jsname="name"</code> owned by this controller.</td>
     </tr>
     <tr>
+      <td><code>this.signal</code></td>
+      <td>
+        Lazy <code>AbortSignal</code> aborted at teardown (before cleanups and
+        <code>disconnect()</code>); pass to <code>addEventListener</code> or <code>fetch</code>.
+      </td>
+    </tr>
+    <tr>
       <td><code>this.cleanup(fn)</code></td>
       <td>
-        Registers a teardown callback (effect stop, listener removal) run automatically before
-        <code>disconnect()</code>.
+        Registers a teardown callback (e.g. <code>effect()</code> stop or
+        <code>computed().stop</code>) run automatically before <code>disconnect()</code>.
       </td>
     </tr>
     <tr>

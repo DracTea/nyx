@@ -22,7 +22,7 @@ grid.insertAdjacentHTML("beforeend", html);
 scan(grid);</code></pre>
 </div>
 <p>
-  Every scan sweeps disconnected bindings, lists, visibility observers, and controllers (running
-  registered <code>cleanup()</code> callbacks and <code>disconnect()</code>), then idempotently
-  binds new elements under <code>root</code>.
+  Every scan sweeps disconnected bindings, lists, visibility observers, and controllers (aborting
+  <code>this.signal</code>, then running registered <code>cleanup()</code> callbacks and
+  <code>disconnect()</code>), then idempotently binds new elements at and under <code>root</code>.
 </p>
