@@ -1,0 +1,66 @@
+<p class="lede">
+  A controller module default-exports a class extending <code>Controller</code>. One instance is
+  created per <code>jscontroller</code> element; multiple instances share one module download.
+</p>
+
+<h2>Controller API</h2>
+<div class="scroll">
+  <table>
+    <tr>
+      <th>Member</th>
+      <th>Purpose</th>
+    </tr>
+    <tr>
+      <td><code>this.root</code></td>
+      <td>The <code>jscontroller</code> element.</td>
+    </tr>
+    <tr>
+      <td><code>this.ref(name)</code></td>
+      <td>
+        First descendant with <code>jsname="name"</code> owned by this controller (ignores nested
+        controllers).
+      </td>
+    </tr>
+    <tr>
+      <td><code>this.refs(name)</code></td>
+      <td>All descendants with <code>jsname="name"</code> owned by this controller.</td>
+    </tr>
+    <tr>
+      <td><code>this.cleanup(fn)</code></td>
+      <td>
+        Registers a teardown callback (effect stop, listener removal) run automatically before
+        <code>disconnect()</code>.
+      </td>
+    </tr>
+    <tr>
+      <td><code>connect() / disconnect()</code></td>
+      <td>
+        Lifecycle hooks called on creation and when <code>scan()</code> finds the root removed.
+      </td>
+    </tr>
+  </table>
+</div>
+
+<h2>Resolution &amp; preloading</h2>
+<h3>Path resolution</h3>
+<p>
+  By default, <code>start(found)</code> maps each path's filename (without extension) to the
+  controller name. Pass <code>options.folders</code> for folder precedence or
+  <code>options.resolve(path)</code> for full control.
+</p>
+<div class="code-wrap">
+  <div class="code-head">
+    <span>main.ts</span>
+    <button class="copy-btn" jsaction="docs.copy">Copy</button>
+  </div>
+  <pre><code>start(import.meta.glob("./components/**/*.ts"), {
+  folders: ["sections", "base", "singleton"],
+});</code></pre>
+</div>
+
+<h3>Preloading with <code>data-load</code></h3>
+<p>
+  Add <code>data-load="eager"</code>, <code>data-load="idle"</code>, or
+  <code>data-load="visible"</code> (IntersectionObserver) on a <code>jscontroller</code> element
+  when it needs to initialize before the first user event.
+</p>

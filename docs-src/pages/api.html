@@ -1,0 +1,35 @@
+<p class="lede">
+  Import from the root barrel <code>@jogile/nyx</code> or individual subpaths for maximum
+  tree-shaking.
+</p>
+
+<h2>Exports</h2>
+<div class="code-wrap">
+  <div class="code-head">
+    <span>@jogile/nyx</span>
+    <button class="copy-btn" jsaction="docs.copy">Copy</button>
+  </div>
+  <pre><code><span class="c">// @jogile/nyx/core</span>
+class Controller {
+  root: HTMLElement;
+  ref&lt;T extends HTMLElement = HTMLElement&gt;(name: string): T | null;
+  refs&lt;T extends HTMLElement = HTMLElement&gt;(name: string): T[];
+  protected cleanup(fn: () =&gt; void): void;
+  connect(): void;
+  disconnect(): void;
+}
+function start(found?: Record&lt;string, Loader&gt;, options?: StartOptions): void;
+function scan(root?: ParentNode): void;
+function controller(root: Element): Promise&lt;Controller | null&gt;;
+function run(action: string, event: Event, el: Element): void;
+
+<span class="c">// @jogile/nyx/signals</span>
+function signal&lt;T&gt;(value: T): Signal&lt;T&gt;;
+function computed&lt;T&gt;(fn: () =&gt; T): ReadonlySignal&lt;T&gt;;
+function effect(fn: () =&gt; void): () =&gt; void;
+function batch&lt;T&gt;(fn: () =&gt; T): T;
+
+<span class="c">// @jogile/nyx/registry</span>
+function store&lt;T extends Store&gt;(name: string, value: T): T;
+function value(path: string, el: Element, item?: () =&gt; Record&lt;string, unknown&gt;): unknown;</code></pre>
+</div>

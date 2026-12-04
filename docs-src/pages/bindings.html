@@ -1,0 +1,49 @@
+<p class="lede">
+  Five declarative <code>data-*</code> attributes bind DOM elements directly to store paths or list
+  item fields.
+</p>
+
+<h2>Binding attributes</h2>
+<div class="scroll">
+  <table>
+    <tr>
+      <th>Attribute</th>
+      <th>Format</th>
+      <th>Effect</th>
+    </tr>
+    <tr>
+      <td><code>data-text</code></td>
+      <td><code>path</code></td>
+      <td>Sets <code>textContent</code> (skips write if unchanged).</td>
+    </tr>
+    <tr>
+      <td><code>data-show</code></td>
+      <td><code>path</code></td>
+      <td>Toggles <code>hidden</code> to <code>!value</code>.</td>
+    </tr>
+    <tr>
+      <td><code>data-class</code></td>
+      <td><code>class:path …</code></td>
+      <td>Toggles each class; supports multiline whitespace.</td>
+    </tr>
+    <tr>
+      <td><code>data-attr</code></td>
+      <td><code>attr:path …</code></td>
+      <td>
+        Sets/removes attributes; syncs <code>.value</code> on inputs/textareas/selects and
+        <code>.checked</code> on checkboxes/radios.
+      </td>
+    </tr>
+    <tr>
+      <td><code>data-style</code></td>
+      <td><code>prop:path …</code></td>
+      <td>Sets CSS property or removes it on <code>null</code> / <code>""</code>.</td>
+    </tr>
+  </table>
+</div>
+
+<h2>No view expressions</h2>
+<p>
+  The only view operator is <code>!</code> (e.g. <code>data-show="!cart.any"</code>). Keep all other
+  logic in typed, testable <code>computed()</code> values on your store.
+</p>

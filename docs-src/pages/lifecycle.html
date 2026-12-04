@@ -1,0 +1,28 @@
+<p class="lede">
+  Nyx does not run a MutationObserver. Instead, you call <code>start()</code> once on boot and
+  <code>scan()</code> after any partial DOM swap.
+</p>
+
+<h2><code>start(found?, options?)</code></h2>
+<p>
+  Registers controller loaders, hands dispatch from the inline contract to the runtime, replays
+  queued early events in order, and performs the initial document scan.
+</p>
+
+<h2><code>scan(root?)</code></h2>
+<p>Call <code>scan()</code> after Swup, Turbo, View Transitions, or fetched HTML fragments:</p>
+<div class="code-wrap">
+  <div class="code-head">
+    <span>navigation.ts</span>
+    <button class="copy-btn" jsaction="docs.copy">Copy</button>
+  </div>
+  <pre><code>import { scan } from "@jogile/nyx";
+
+grid.insertAdjacentHTML("beforeend", html);
+scan(grid);</code></pre>
+</div>
+<p>
+  Every scan sweeps disconnected bindings, lists, visibility observers, and controllers (running
+  registered <code>cleanup()</code> callbacks and <code>disconnect()</code>), then idempotently
+  binds new elements under <code>root</code>.
+</p>

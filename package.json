@@ -1,0 +1,73 @@
+{
+  "name": "@jogile/nyx",
+  "version": "0.1.0",
+  "description": "A tiny Wiz-inspired runtime for server-rendered pages: an inline event contract, lazily loaded controllers, stores, signals, and declarative bindings.",
+  "keywords": [
+    "controllers",
+    "jsaction",
+    "mpa",
+    "page-speed",
+    "performance",
+    "runtime",
+    "signals",
+    "ssr",
+    "wiz",
+    "zero-hydration"
+  ],
+  "homepage": "https://nyx.jogile.dev",
+  "license": "MIT",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./core": {
+      "types": "./dist/core.d.ts",
+      "import": "./dist/core.js"
+    },
+    "./signals": {
+      "types": "./dist/signals.d.ts",
+      "import": "./dist/signals.js"
+    },
+    "./registry": {
+      "types": "./dist/registry.d.ts",
+      "import": "./dist/registry.js"
+    },
+    "./bind": {
+      "types": "./dist/bind.d.ts",
+      "import": "./dist/bind.js"
+    },
+    "./each": {
+      "types": "./dist/each.d.ts",
+      "import": "./dist/each.js"
+    },
+    "./contract": "./dist/contract.js",
+    "./contract.min": "./dist/contract.min.js"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "vp pack",
+    "docs:build": "node scripts/build-docs.mjs",
+    "test": "vp test run",
+    "test:watch": "vp test",
+    "check": "vp check",
+    "prepublishOnly": "vp check && vp test run && vp pack"
+  },
+  "devDependencies": {
+    "happy-dom": "^20.0.11",
+    "typescript": "^5.9.3",
+    "vite-plus": "^1.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

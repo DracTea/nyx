@@ -1,0 +1,26 @@
+<p class="lede">
+  Repeat a <code>&lt;template&gt;</code> per array item with keyed DOM reconciliation that preserves
+  nodes, focus, and CSS transitions.
+</p>
+
+<h2>Usage</h2>
+<div class="code-wrap">
+  <div class="code-head">
+    <span>cart.html</span>
+    <button class="copy-btn" jsaction="docs.copy">Copy</button>
+  </div>
+  <pre><code>&lt;ul&gt;
+  &lt;template data-each="cart.lines" data-key="key"&gt;
+    &lt;li&gt;
+      &lt;span data-text="title"&gt;&lt;/span&gt;
+      &lt;button jsaction="cart.remove"&gt;Remove&lt;/button&gt;
+    &lt;/li&gt;
+  &lt;/template&gt;
+&lt;/ul&gt;</code></pre>
+</div>
+
+<h2>Identifying a row in an action</h2>
+<p>
+  Nyx writes <code>data-key</code> onto each cloned row root. Inside a store or controller action,
+  read <code>el.closest("[data-key]")?.dataset.key</code>.
+</p>

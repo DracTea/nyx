@@ -1,0 +1,31 @@
+<p class="lede">
+  Wiz is Google's internal framework for latency-critical server-rendered products. Nyx is a tiny,
+  independent runtime inspired by the same architecture.
+</p>
+
+<h2>Taken from Wiz</h2>
+<ul>
+  <li>
+    <code>jsaction</code>, <code>jscontroller</code>, and scoped <code>jsname</code>
+    attributes.
+  </li>
+  <li>
+    Tiny inline event contract delegating from <code>document</code>, queueing early interactions,
+    and replaying them in order.
+  </li>
+  <li>Interaction-driven lazy loading of controller modules.</li>
+  <li>Server-only HTML rendering with zero hydration.</li>
+</ul>
+
+<h2>Nyx's own</h2>
+<ul>
+  <li>
+    <code>.prevent</code> and key modifiers (<code>.escape</code>, <code>.enter</code>,
+    <code>.space</code>) handled synchronously in the contract.
+  </li>
+  <li>
+    Synchronous signals + <code>batch()</code>, named stores, declarative
+    <code>data-*</code> bindings, and keyed <code>data-each</code> lists.
+  </li>
+  <li><code>data-load</code> preloading triggers and automatic <code>cleanup()</code>.</li>
+</ul>

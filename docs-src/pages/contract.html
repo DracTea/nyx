@@ -1,0 +1,48 @@
+<p class="lede">
+  <code>contract.min.js</code> (0.68 kB raw / 0.43 kB gzip) is the single script inlined before
+  first paint. It captures events on <code>document</code> and queues them until the runtime
+  arrives.
+</p>
+
+<h2>Delegated events</h2>
+<p>
+  The contract creates <code>window.__rt = { queue, run }</code> and listens in the capture phase
+  for five event types: <code>click</code>, <code>submit</code>, <code>input</code>,
+  <code>change</code>, and <code>keydown</code>. It guards against duplicate injection and resolves
+  non-<code>Element</code> targets (like text nodes) to their parent element.
+</p>
+
+<h2>The <code>jsaction</code> grammar</h2>
+<div class="scroll">
+  <table>
+    <tr>
+      <th>Syntax</th>
+      <th>Meaning</th>
+    </tr>
+    <tr>
+      <td><code>cart.open</code></td>
+      <td>Default event is <code>click</code> (same as <code>click:cart.open</code>).</td>
+    </tr>
+    <tr>
+      <td><code>submit.prevent:send</code></td>
+      <td>Calls <code>preventDefault()</code> synchronously, then invokes <code>send</code>.</td>
+    </tr>
+    <tr>
+      <td><code>keydown.escape:close</code></td>
+      <td>
+        Matches only <code>Escape</code>. Also supports <code>.enter</code> and <code>.space</code>.
+      </td>
+    </tr>
+    <tr>
+      <td><code>input:search; keydown.enter.prevent:go</code></td>
+      <td>Multiple pieces separated by <code>;</code>.</td>
+    </tr>
+  </table>
+</div>
+
+<h3>Why <code>.prevent</code> lives in the contract</h3>
+<p>
+  A handler that hasn't been downloaded yet cannot stop a link from navigating or a form from
+  submitting. Running <code>preventDefault()</code> synchronously in the contract guarantees zero
+  race conditions on slow networks.
+</p>

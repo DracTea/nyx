@@ -1,0 +1,48 @@
+<p class="lede">
+  From server-rendered HTML to interactive state updates in six steps, with zero hydration work on
+  load.
+</p>
+
+<h2>Request &amp; Event Lifecycle</h2>
+<ol class="flow">
+  <li>
+    <strong>The server sends finished HTML.</strong> Elements declare behaviour in attributes:
+    <code>jsaction="click:cart.open"</code>.
+  </li>
+  <li>
+    <strong>The contract runs before first paint.</strong> Inlined in <code>&lt;head&gt;</code>, it
+    registers five capturing listeners on <code>document</code>. No external JS has loaded yet.
+  </li>
+  <li>
+    <strong>An event happens.</strong> The contract walks up to the nearest matching element. If the
+    runtime hasn't arrived, the event is queued; <code>.prevent</code> runs synchronously either
+    way.
+  </li>
+  <li>
+    <strong>The runtime arrives.</strong> <code>start()</code> replays queued events in exact order,
+    then takes over dispatch directly.
+  </li>
+  <li>
+    <strong>Actions route cleanly.</strong> A dotted action (<code>cart.open</code>) calls a store
+    synchronously. A bare action (<code>toggle</code>) dynamically imports the nearest
+    <code>jscontroller</code> on first use.
+  </li>
+  <li>
+    <strong>State updates the DOM.</strong> Signals update every bound <code>data-text</code>,
+    <code>data-show</code>, <code>data-class</code>, <code>data-attr</code>, and
+    <code>data-style</code> with zero virtual DOM diffing.
+  </li>
+</ol>
+
+<h2>Two speeds of interaction</h2>
+<h3>Instant store actions</h3>
+<p>
+  Stores are imported in your entry module, so dotted actions like
+  <code>cart.open</code> execute synchronously with zero extra network round-trips.
+</p>
+<h3>Lazy controller modules</h3>
+<p>
+  Bare actions like <code>toggle</code> dynamically import the nearest
+  <code>jscontroller</code> module only on first interaction (or earlier if you opt in with
+  <code>data-load="visible"</code> or <code>"idle"</code>).
+</p>

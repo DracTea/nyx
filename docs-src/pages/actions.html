@@ -1,0 +1,42 @@
+<p class="lede">
+  <code>run(action, event, el)</code> routes every heard interaction using one rule: whether the
+  action name contains a dot.
+</p>
+
+<h2>Routing rules</h2>
+<div class="scroll">
+  <table>
+    <tr>
+      <th>Action</th>
+      <th>Target</th>
+      <th>Timing</th>
+    </tr>
+    <tr>
+      <td><code>cart.open</code></td>
+      <td><code>stores.cart.on.open(el, event)</code></td>
+      <td>Synchronous</td>
+    </tr>
+    <tr>
+      <td><code>toggle</code></td>
+      <td><code>el.closest("[jscontroller]")</code> → <code>toggle(el, event)</code></td>
+      <td>Async on first use</td>
+    </tr>
+  </table>
+</div>
+
+<h2>Passing data to actions</h2>
+<p>
+  <code>el</code> is always the element carrying <code>jsaction</code> (not the deepest clicked
+  child). Put action parameters on <code>data-*</code> attributes of that element:
+</p>
+<div class="code-wrap">
+  <div class="code-head">
+    <span>html</span>
+    <button class="copy-btn" jsaction="docs.copy">Copy</button>
+  </div>
+  <pre><code>&lt;button jsaction="ui.open" data-panel="menu"&gt;Menu&lt;/button&gt;</code></pre>
+</div>
+<div class="note">
+  <b>Replayed events are past.</b> Always use <code>.prevent</code> in HTML rather than calling
+  <code>event.preventDefault()</code> inside a queued or lazy handler.
+</div>

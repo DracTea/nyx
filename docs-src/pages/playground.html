@@ -1,0 +1,48 @@
+<p class="lede">
+  Both demos below are wired directly with <code>jsaction</code>, signals,
+  <code>data-*</code> bindings, and a keyed <code>&lt;template data-each&gt;</code> list using Nyx's
+  own inline contract on this page.
+</p>
+
+<h2>Interactive examples</h2>
+<div class="demo-grid">
+  <div class="demo-card">
+    <div class="demo-head">
+      <span class="demo-title">Store + Keyed List</span>
+      <span class="demo-badge"><span data-text="demo.count">2</span> items</span>
+    </div>
+    <div style="display: flex; gap: 8px">
+      <button class="demo-btn demo-btn-accent" jsaction="demo.add">+ Add item</button>
+      <button class="demo-btn" jsaction="demo.clear" data-show="demo.any">Clear</button>
+    </div>
+    <p data-show="!demo.any" hidden style="margin: 0; font-size: 13px; color: var(--ink-3)">
+      Cart is empty — click "+ Add item".
+    </p>
+    <ul class="demo-list">
+      <template data-each="demo.lines" data-key="key">
+        <li class="demo-row">
+          <span data-text="title"></span>
+          <button class="demo-btn" jsaction="demo.remove">Remove</button>
+        </li>
+      </template>
+    </ul>
+  </div>
+
+  <div class="demo-card" jscontroller="faq">
+    <div class="demo-head">
+      <span class="demo-title">Scoped Controller</span>
+      <span class="demo-badge">jsaction + jsname</span>
+    </div>
+    <button
+      class="demo-btn"
+      style="align-self: flex-start"
+      jsaction="click:toggle; keydown.space.prevent:toggle"
+    >
+      Toggle answer (Click or Space)
+    </button>
+    <div class="demo-panel" jsname="panel" hidden>
+      Loaded lazily on your first interaction. <code>this.ref("panel")</code> is scoped to this
+      controller and ignores any nested <code>jscontroller</code>.
+    </div>
+  </div>
+</div>

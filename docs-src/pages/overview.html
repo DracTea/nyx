@@ -1,0 +1,39 @@
+<p class="lede">
+  The server draws the page. Nyx makes it answer: a 0.43 kB inline event contract in
+  <code>&lt;head&gt;</code> hears every interaction from first paint, and controller code sleeps
+  until somebody asks for it.
+</p>
+
+<div class="facts">
+  <div><b>0.43 kB</b><span>gzipped inline contract</span></div>
+  <div><b>~500</b><span>lines total runtime</span></div>
+  <div><b>0</b><span>dependencies</span></div>
+  <div><b>0</b><span>build-time compiler</span></div>
+</div>
+
+<h2>Meet Nyx</h2>
+<p>
+  Nyx is modelled on <strong>Google Wiz</strong>, the architecture behind Google's server-rendered
+  products. It borrows Wiz's vocabulary (<code>jsaction</code>, <code>jscontroller</code>,
+  <code>jsname</code>) and its central idea: HTML arrives complete, events are captured before any
+  application code exists, and behaviour is loaded lazily and replayed onto what the user already
+  did.
+</p>
+<p>
+  On top of that, Nyx adds a tiny reactive layer: synchronous signals with
+  <code>batch()</code>, named stores, declarative <code>data-*</code> bindings, and keyed
+  <code>&lt;template data-each&gt;</code> lists. This documentation site itself is powered by Nyx.
+</p>
+
+<h2>Why Nyx?</h2>
+<h3>Built for Core Web Vitals</h3>
+<p>
+  Marketing sites, storefronts, and content apps rendered by a server or SSG (Astro, Blade, Liquid,
+  Twig, Go templates) should not ship megabytes of hydration JavaScript just to open a drawer or
+  toggle a FAQ.
+</p>
+<h3>Zero hydration</h3>
+<p>
+  There is no virtual DOM and no client template compiler. Visitors never download code for widgets
+  they never touch, and early clicks before JS loads are queued and replayed in exact order.
+</p>

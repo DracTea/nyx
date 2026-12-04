@@ -1,0 +1,32 @@
+<p class="lede">
+  A store is a plain object registered under a global name so any element on the page can read its
+  values or trigger its actions.
+</p>
+
+<h2>Defining a store</h2>
+<div class="code-wrap">
+  <div class="code-head">
+    <span>stores/wishlist.ts</span>
+    <button class="copy-btn" jsaction="docs.copy">Copy</button>
+  </div>
+  <pre><code>import { signal, store } from "@jogile/nyx";
+
+const ids = signal&lt;number[]&gt;([]);
+
+export const wishlist = store("wishlist", {
+  <span class="c">// Element-scoped getter: &lt;button data-id="42" data-class="is-saved:wishlist.has"&gt;</span>
+  has: (el: HTMLElement) =&gt; ids().includes(Number(el.dataset.id)),
+  on: {
+    toggle: (el) =&gt; {
+      const id = Number(el.dataset.id);
+      ids.set(ids().includes(id) ? ids().filter((x) =&gt; x !== id) : [...ids(), id]);
+    },
+  },
+});</code></pre>
+</div>
+
+<h2>Security boundary</h2>
+<p>
+  Only functions placed under <code>on</code> can be invoked from <code>jsaction</code>. All other
+  properties are read-only from views.
+</p>

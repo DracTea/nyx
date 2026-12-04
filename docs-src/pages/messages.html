@@ -1,0 +1,34 @@
+<p class="lede">
+  Nyx never throws for a mistake in server markup. Every diagnostic is prefixed with
+  <code>nyx:</code>.
+</p>
+
+<h2>Warnings &amp; errors</h2>
+<div class="scroll">
+  <table>
+    <tr>
+      <th>Message</th>
+      <th>Cause</th>
+    </tr>
+    <tr>
+      <td><code>nyx: the contract is not on the page…</code></td>
+      <td><code>start()</code> ran without the inline contract in <code>&lt;head&gt;</code>.</td>
+    </tr>
+    <tr>
+      <td><code>nyx: no store does …</code></td>
+      <td>Dotted action references an unregistered store or action.</td>
+    </tr>
+    <tr>
+      <td><code>nyx: … is named outside any controller</code></td>
+      <td>Bare action has no ancestor <code>[jscontroller]</code>.</td>
+    </tr>
+    <tr>
+      <td><code>nyx: no controller is named …</code></td>
+      <td>No matching loader was passed to <code>start()</code>.</td>
+    </tr>
+    <tr>
+      <td><code>nyx: nothing is named …</code></td>
+      <td>Binding path points to a missing store or key (logged once per name).</td>
+    </tr>
+  </table>
+</div>

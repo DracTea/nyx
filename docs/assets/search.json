@@ -1,0 +1,114 @@
+[
+  {
+    "slug": "overview",
+    "title": "Overview",
+    "group": "Getting Started",
+    "href": "",
+    "text": "the server draws the page. nyx makes it answer: a 0.43 kb inline event contract in <head> hears every interaction from first paint, and controller code sleeps until somebody asks for it. 0.43 kb gzipped inline contract ~500 lines total runtime 0 dependencies 0 build-time compiler meet nyx nyx is modelled on google wiz , the architecture behind google's server-rendered products. it borrows wiz's vocabulary ( jsaction , jscontroller , jsname ) and its central idea: html arrives complete, events are captured before any application code exists, and behaviour is loaded lazily and replayed onto what the user already did. on top of that, nyx adds a tiny reactive layer: synchronous signals with batch() , named stores, declarative data-* bindings, and keyed <template data-each> lists. this documentation site itself is powered by nyx. why nyx? built for core web vitals marketing sites, storefronts, and content apps rendered by a server or ssg (astro, blade, liquid, twig, go templates) should not ship megabytes of hydration javascript just to open a drawer or toggle a faq. zero hydration there is no virtual dom and no client template compiler. visitors never download code for widgets they never touch, and early clicks before js loads are queued and replayed in exact order."
+  },
+  {
+    "slug": "how",
+    "title": "How it works",
+    "group": "Getting Started",
+    "href": "how/",
+    "text": "from server-rendered html to interactive state updates in six steps, with zero hydration work on load. request & event lifecycle the server sends finished html. elements declare behaviour in attributes: jsaction=\"click:cart.open\" . the contract runs before first paint. inlined in <head> , it registers five capturing listeners on document . no external js has loaded yet. an event happens. the contract walks up to the nearest matching element. if the runtime hasn't arrived, the event is queued; .prevent runs synchronously either way. the runtime arrives. start() replays queued events in exact order, then takes over dispatch directly. actions route cleanly. a dotted action ( cart.open ) calls a store synchronously. a bare action ( toggle ) dynamically imports the nearest jscontroller on first use. state updates the dom. signals update every bound data-text , data-show , data-class , data-attr , and data-style with zero virtual dom diffing. two speeds of interaction instant store actions stores are imported in your entry module, so dotted actions like cart.open execute synchronously with zero extra network round-trips. lazy controller modules bare actions like toggle dynamically import the nearest jscontroller module only on first interaction (or earlier if you opt in with data-load=\"visible\" or \"idle\" )."
+  },
+  {
+    "slug": "quick-start",
+    "title": "Quick start",
+    "group": "Getting Started",
+    "href": "quick-start/",
+    "text": "install @jogile/nyx , inline the 0.43 kb contract in <head> , and start wiring views in minutes. installation bash copy npm install @jogile/nyx setup 1. inline the contract place the contents of @jogile/nyx/contract.min in a classic inline <script> at the top of <head> . index.html copy <head> <script>/* contents of @jogile/nyx/contract.min */</script> <script type=\"module\" src=\"/main.js\"></script> </head> 2. start the runtime main.ts copy import { start } from \"@jogile/nyx\"; import \"./stores/cart\"; // auto-resolves each file by basename (\"./components/disclosure.ts\" -> \"disclosure\") start(import.meta.glob(\"./components/**/*.ts\")); your first store & controller store stores/cart.ts copy import { computed, signal, store } from \"@jogile/nyx\"; const lines = signal([{ key: \"a1\", title: \"starter kit\", qty: 1 }]); const count = computed(() => lines().reduce((n, line) => n + line.qty, 0)); const any = computed(() => count() > 0); export const cart = store(\"cart\", { lines, count, any, on: { add: () => lines.set([...lines(), { key: crypto.randomuuid(), title: \"addon\", qty: 1 }]), remove: (el) => { const key = el.closest<htmlelement>(\"[data-key]\")?.dataset.key; lines.set(lines().filter((line) => line.key !== key)); }, }, }); controller components/disclosure.ts copy import { controller } from \"@jogile/nyx\"; export default class disclosure extends controller { private open = false; toggle() { this.open = !this.open; this.root.classlist.toggle(\"is-open\", this.open); const panel = this.ref(\"panel\"); if (panel) panel.hidden = !this.open; } }"
+  },
+  {
+    "slug": "playground",
+    "title": "Live playground",
+    "group": "Getting Started",
+    "href": "playground/",
+    "text": "both demos below are wired directly with jsaction , signals, data-* bindings, and a keyed <template data-each> list using nyx's own inline contract on this page. interactive examples store + keyed list 2 items + add item clear cart is empty — click \"+ add item\". remove scoped controller jsaction + jsname toggle answer (click or space) loaded lazily on your first interaction. this.ref(\"panel\") is scoped to this controller and ignores any nested jscontroller ."
+  },
+  {
+    "slug": "contract",
+    "title": "The contract",
+    "group": "Core Concepts",
+    "href": "contract/",
+    "text": "contract.min.js (0.68 kb raw / 0.43 kb gzip) is the single script inlined before first paint. it captures events on document and queues them until the runtime arrives. delegated events the contract creates window.__rt = { queue, run } and listens in the capture phase for five event types: click , submit , input , change , and keydown . it guards against duplicate injection and resolves non- element targets (like text nodes) to their parent element. the jsaction grammar syntax meaning cart.open default event is click (same as click:cart.open ). submit.prevent:send calls preventdefault() synchronously, then invokes send . keydown.escape:close matches only escape . also supports .enter and .space . input:search; keydown.enter.prevent:go multiple pieces separated by ; . why .prevent lives in the contract a handler that hasn't been downloaded yet cannot stop a link from navigating or a form from submitting. running preventdefault() synchronously in the contract guarantees zero race conditions on slow networks."
+  },
+  {
+    "slug": "actions",
+    "title": "Actions",
+    "group": "Core Concepts",
+    "href": "actions/",
+    "text": "run(action, event, el) routes every heard interaction using one rule: whether the action name contains a dot. routing rules action target timing cart.open stores.cart.on.open(el, event) synchronous toggle el.closest(\"[jscontroller]\") → toggle(el, event) async on first use passing data to actions el is always the element carrying jsaction (not the deepest clicked child). put action parameters on data-* attributes of that element: html copy <button jsaction=\"ui.open\" data-panel=\"menu\">menu</button> replayed events are past. always use .prevent in html rather than calling event.preventdefault() inside a queued or lazy handler."
+  },
+  {
+    "slug": "controllers",
+    "title": "Controllers",
+    "group": "Core Concepts",
+    "href": "controllers/",
+    "text": "a controller module default-exports a class extending controller . one instance is created per jscontroller element; multiple instances share one module download. controller api member purpose this.root the jscontroller element. this.ref(name) first descendant with jsname=\"name\" owned by this controller (ignores nested controllers). this.refs(name) all descendants with jsname=\"name\" owned by this controller. this.cleanup(fn) registers a teardown callback (effect stop, listener removal) run automatically before disconnect() . connect() / disconnect() lifecycle hooks called on creation and when scan() finds the root removed. resolution & preloading path resolution by default, start(found) maps each path's filename (without extension) to the controller name. pass options.folders for folder precedence or options.resolve(path) for full control. main.ts copy start(import.meta.glob(\"./components/**/*.ts\"), { folders: [\"sections\", \"base\", \"singleton\"], }); preloading with data-load add data-load=\"eager\" , data-load=\"idle\" , or data-load=\"visible\" (intersectionobserver) on a jscontroller element when it needs to initialize before the first user event."
+  },
+  {
+    "slug": "lifecycle",
+    "title": "Lifecycle",
+    "group": "Core Concepts",
+    "href": "lifecycle/",
+    "text": "nyx does not run a mutationobserver. instead, you call start() once on boot and scan() after any partial dom swap. start(found?, options?) registers controller loaders, hands dispatch from the inline contract to the runtime, replays queued early events in order, and performs the initial document scan. scan(root?) call scan() after swup, turbo, view transitions, or fetched html fragments: navigation.ts copy import { scan } from \"@jogile/nyx\"; grid.insertadjacenthtml(\"beforeend\", html); scan(grid); every scan sweeps disconnected bindings, lists, visibility observers, and controllers (running registered cleanup() callbacks and disconnect() ), then idempotently binds new elements under root ."
+  },
+  {
+    "slug": "stores",
+    "title": "Stores",
+    "group": "Reactivity",
+    "href": "stores/",
+    "text": "a store is a plain object registered under a global name so any element on the page can read its values or trigger its actions. defining a store stores/wishlist.ts copy import { signal, store } from \"@jogile/nyx\"; const ids = signal<number[]>([]); export const wishlist = store(\"wishlist\", { // element-scoped getter: <button data-id=\"42\" data-class=\"is-saved:wishlist.has\"> has: (el: htmlelement) => ids().includes(number(el.dataset.id)), on: { toggle: (el) => { const id = number(el.dataset.id); ids.set(ids().includes(id) ? ids().filter((x) => x !== id) : [...ids(), id]); }, }, }); security boundary only functions placed under on can be invoked from jsaction . all other properties are read-only from views."
+  },
+  {
+    "slug": "signals",
+    "title": "Signals & batch",
+    "group": "Reactivity",
+    "href": "signals/",
+    "text": "@jogile/nyx/signals is dom-free, zero-dependency, and synchronous by default. core primitives signals.ts copy import { batch, computed, effect, signal } from \"@jogile/nyx/signals\"; const first = signal(\"ada\"); const last = signal(\"lovelace\"); const full = computed(() => `${first()} ${last()}`); const stop = effect(() => console.log(full())); batch(() => { first.set(\"grace\"); last.set(\"hopper\"); }); // logs \"grace hopper\" once stop(); rules equality signals compare with object.is . always pass a new array or object reference when updating collections. batching individual .set() calls run dependent effects immediately. wrap multiple writes in batch() to coalesce shared effects into a single pass."
+  },
+  {
+    "slug": "bindings",
+    "title": "Bindings",
+    "group": "Reactivity",
+    "href": "bindings/",
+    "text": "five declarative data-* attributes bind dom elements directly to store paths or list item fields. binding attributes attribute format effect data-text path sets textcontent (skips write if unchanged). data-show path toggles hidden to !value . data-class class:path … toggles each class; supports multiline whitespace. data-attr attr:path … sets/removes attributes; syncs .value on inputs/textareas/selects and .checked on checkboxes/radios. data-style prop:path … sets css property or removes it on null / \"\" . no view expressions the only view operator is ! (e.g. data-show=\"!cart.any\" ). keep all other logic in typed, testable computed() values on your store."
+  },
+  {
+    "slug": "lists",
+    "title": "Keyed lists",
+    "group": "Reactivity",
+    "href": "lists/",
+    "text": "repeat a <template> per array item with keyed dom reconciliation that preserves nodes, focus, and css transitions. usage cart.html copy <ul> <template data-each=\"cart.lines\" data-key=\"key\"> <li> <span data-text=\"title\"></span> <button jsaction=\"cart.remove\">remove</button> </li> </template> </ul> identifying a row in an action nyx writes data-key onto each cloned row root. inside a store or controller action, read el.closest(\"[data-key]\")?.dataset.key ."
+  },
+  {
+    "slug": "attributes",
+    "title": "Attributes",
+    "group": "Reference",
+    "href": "attributes/",
+    "text": "every html attribute understood by nyx. complete attribute list attribute purpose jsaction declares delegated events, modifiers ( .prevent , .escape , .enter , .space ), and actions. jscontroller declares a lazy controller boundary. jsname names an element for scoped this.ref() / this.refs() . data-load eager , idle , or visible controller preloading. data-text / show / class / attr / style declarative reactive dom bindings. data-each / data-key keyed <template> list rendering."
+  },
+  {
+    "slug": "api",
+    "title": "API reference",
+    "group": "Reference",
+    "href": "api/",
+    "text": "import from the root barrel @jogile/nyx or individual subpaths for maximum tree-shaking. exports @jogile/nyx copy // @jogile/nyx/core class controller { root: htmlelement; ref<t extends htmlelement = htmlelement>(name: string): t | null; refs<t extends htmlelement = htmlelement>(name: string): t[]; protected cleanup(fn: () => void): void; connect(): void; disconnect(): void; } function start(found?: record<string, loader>, options?: startoptions): void; function scan(root?: parentnode): void; function controller(root: element): promise<controller | null>; function run(action: string, event: event, el: element): void; // @jogile/nyx/signals function signal<t>(value: t): signal<t>; function computed<t>(fn: () => t): readonlysignal<t>; function effect(fn: () => void): () => void; function batch<t>(fn: () => t): t; // @jogile/nyx/registry function store<t extends store>(name: string, value: t): t; function value(path: string, el: element, item?: () => record<string, unknown>): unknown;"
+  },
+  {
+    "slug": "messages",
+    "title": "Console messages",
+    "group": "Reference",
+    "href": "messages/",
+    "text": "nyx never throws for a mistake in server markup. every diagnostic is prefixed with nyx: . warnings & errors message cause nyx: the contract is not on the page… start() ran without the inline contract in <head> . nyx: no store does … dotted action references an unregistered store or action. nyx: … is named outside any controller bare action has no ancestor [jscontroller] . nyx: no controller is named … no matching loader was passed to start() . nyx: nothing is named … binding path points to a missing store or key (logged once per name)."
+  },
+  {
+    "slug": "wiz",
+    "title": "Nyx & Wiz",
+    "group": "Reference",
+    "href": "wiz/",
+    "text": "wiz is google's internal framework for latency-critical server-rendered products. nyx is a tiny, independent runtime inspired by the same architecture. taken from wiz jsaction , jscontroller , and scoped jsname attributes. tiny inline event contract delegating from document , queueing early interactions, and replaying them in order. interaction-driven lazy loading of controller modules. server-only html rendering with zero hydration. nyx's own .prevent and key modifiers ( .escape , .enter , .space ) handled synchronously in the contract. synchronous signals + batch() , named stores, declarative data-* bindings, and keyed data-each lists. data-load preloading triggers and automatic cleanup() ."
+  }
+]

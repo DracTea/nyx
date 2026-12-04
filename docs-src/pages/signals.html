@@ -1,0 +1,35 @@
+<p class="lede">
+  <code>@jogile/nyx/signals</code> is DOM-free, zero-dependency, and synchronous by default.
+</p>
+
+<h2>Core primitives</h2>
+<div class="code-wrap">
+  <div class="code-head">
+    <span>signals.ts</span>
+    <button class="copy-btn" jsaction="docs.copy">Copy</button>
+  </div>
+  <pre><code>import { batch, computed, effect, signal } from "@jogile/nyx/signals";
+
+const first = signal("Ada");
+const last = signal("Lovelace");
+const full = computed(() =&gt; `${first()} ${last()}`);
+
+const stop = effect(() =&gt; console.log(full()));
+batch(() =&gt; {
+  first.set("Grace");
+  last.set("Hopper");
+}); <span class="c">// logs "Grace Hopper" once</span>
+stop();</code></pre>
+</div>
+
+<h2>Rules</h2>
+<h3>Equality</h3>
+<p>
+  Signals compare with <code>Object.is</code>. Always pass a new array or object reference when
+  updating collections.
+</p>
+<h3>Batching</h3>
+<p>
+  Individual <code>.set()</code> calls run dependent effects immediately. Wrap multiple writes in
+  <code>batch()</code> to coalesce shared effects into a single pass.
+</p>

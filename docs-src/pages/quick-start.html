@@ -1,0 +1,88 @@
+<p class="lede">
+  Install <code>@jogile/nyx</code>, inline the 0.43 kB contract in <code>&lt;head&gt;</code>, and
+  start wiring views in minutes.
+</p>
+
+<h2>Installation</h2>
+<div class="code-wrap">
+  <div class="code-head">
+    <span>bash</span>
+    <button class="copy-btn" jsaction="docs.copy">Copy</button>
+  </div>
+  <pre><code>npm install @jogile/nyx</code></pre>
+</div>
+
+<h2>Setup</h2>
+<h3>1. Inline the contract</h3>
+<p>
+  Place the contents of <code>@jogile/nyx/contract.min</code> in a classic inline
+  <code>&lt;script&gt;</code> at the top of <code>&lt;head&gt;</code>.
+</p>
+<div class="code-wrap">
+  <div class="code-head">
+    <span>index.html</span>
+    <button class="copy-btn" jsaction="docs.copy">Copy</button>
+  </div>
+  <pre><code>&lt;head&gt;
+  &lt;script&gt;/* contents of @jogile/nyx/contract.min */&lt;/script&gt;
+  &lt;script type="module" src="/main.js"&gt;&lt;/script&gt;
+&lt;/head&gt;</code></pre>
+</div>
+
+<h3>2. Start the runtime</h3>
+<div class="code-wrap">
+  <div class="code-head">
+    <span>main.ts</span>
+    <button class="copy-btn" jsaction="docs.copy">Copy</button>
+  </div>
+  <pre><code>import { start } from "@jogile/nyx";
+import "./stores/cart";
+
+<span class="c">// Auto-resolves each file by basename ("./components/disclosure.ts" -> "disclosure")</span>
+start(import.meta.glob("./components/**/*.ts"));</code></pre>
+</div>
+
+<h2>Your first store &amp; controller</h2>
+<h3>Store</h3>
+<div class="code-wrap">
+  <div class="code-head">
+    <span>stores/cart.ts</span>
+    <button class="copy-btn" jsaction="docs.copy">Copy</button>
+  </div>
+  <pre><code>import { computed, signal, store } from "@jogile/nyx";
+
+const lines = signal([{ key: "a1", title: "Starter Kit", qty: 1 }]);
+const count = computed(() =&gt; lines().reduce((n, line) =&gt; n + line.qty, 0));
+const any = computed(() =&gt; count() &gt; 0);
+
+export const cart = store("cart", {
+  lines, count, any,
+  on: {
+    add: () =&gt; lines.set([...lines(), { key: crypto.randomUUID(), title: "Addon", qty: 1 }]),
+    remove: (el) =&gt; {
+      const key = el.closest&lt;HTMLElement&gt;("[data-key]")?.dataset.key;
+      lines.set(lines().filter((line) =&gt; line.key !== key));
+    },
+  },
+});</code></pre>
+</div>
+
+<h3>Controller</h3>
+<div class="code-wrap">
+  <div class="code-head">
+    <span>components/disclosure.ts</span>
+    <button class="copy-btn" jsaction="docs.copy">Copy</button>
+  </div>
+  <pre><code>import { Controller } from "@jogile/nyx";
+
+export default class Disclosure extends Controller {
+  private open = false;
+
+  toggle() {
+    this.open = !this.open;
+    this.root.classList.toggle("is-open", this.open);
+    const panel = this.ref("panel");
+    if (panel) panel.hidden = !this.open;
+  }
+}</code></pre>
+</div>
